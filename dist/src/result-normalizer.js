@@ -15,6 +15,22 @@ function asObject(value) {
         ? value
         : null;
 }
+/**
+ * A result's own text: the first non-empty text field, or else its passage list
+ * joined (Brave's `llm-context` mode returns `snippets: string[]` and no description).
+ */
+function providerSnippetText(obj) {
+    const single = firstString(obj, ["description", "snippet", "content", "body", "text", "summary"]);
+    if (single)
+        return cleanProviderText(single);
+    const passages = obj?.snippets;
+    if (!Array.isArray(passages))
+        return "";
+    return passages
+        .map((passage) => (typeof passage === "string" ? cleanProviderText(passage) : ""))
+        .filter(Boolean)
+        .join(" … ");
+}
 function firstString(obj, keys) {
     if (!obj)
         return undefined;
@@ -135,7 +151,7 @@ function mapResultArray(params) {
         const stringItem = typeof item === "string" ? item.trim() : "";
         const obj = asObject(item);
         const rawUrl = stringItem || firstString(obj, ["url", "link", "href"]);
-        const cleanedProviderSnippet = cleanProviderText(firstString(obj, ["description", "snippet", "content", "body", "text", "summary"]));
+        const cleanedProviderSnippet = providerSnippetText(obj);
         const providerSnippet = limitText(cleanedProviderSnippet || undefined, params.maxSnippetLength);
         const fallbackSnippet = limitText(params.fallbackSnippet, params.maxSnippetLength);
         const snippet = providerSnippet.value ?? fallbackSnippet.value;
