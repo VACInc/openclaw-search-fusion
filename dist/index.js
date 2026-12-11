@@ -1,4 +1,4 @@
-import { Type } from "@sinclair/typebox";
+import { Type } from "typebox";
 import { getRuntimeConfigSnapshot } from "openclaw/plugin-sdk/runtime-config-snapshot";
 import { discoverProviders } from "./src/provider-discovery.js";
 import { findMissingProviders, KNOWN_PROVIDERS } from "./src/provider-catalog.js";
