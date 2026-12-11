@@ -1,4 +1,5 @@
 import { getRuntimeConfigSnapshot } from "openclaw/plugin-sdk/runtime-config-snapshot";
+import { coerceSecretRef } from "openclaw/plugin-sdk/secret-input";
 import { discoverProviders, resolveSelectedProviders } from "./provider-discovery.js";
 import { KNOWN_PROVIDERS } from "./provider-catalog.js";
 import { DEFAULT_MAX_ANSWER_LENGTH, MAX_ANSWER_LENGTH_LIMIT, normalizeProviderPayload, } from "./result-normalizer.js";
@@ -30,13 +31,9 @@ const MERGED_SORT_ORDER = ["score:desc", "bestRank:asc", "providerCount:desc", "
 function isRecord(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
+// OpenClaw's own SecretRef parser, so every source the host supports is recognised.
 function isSecretRefLike(value) {
-    if (!isRecord(value)) {
-        return false;
-    }
-    return ((value.source === "env" || value.source === "file" || value.source === "exec") &&
-        typeof value.id === "string" &&
-        value.id.trim().length > 0);
+    return coerceSecretRef(value) !== null;
 }
 function cloneConfigForCredentialInjection(config) {
     if (!isRecord(config)) {
@@ -93,7 +90,7 @@ function applySearchConfigContext(config, searchConfig) {
 }
 async function resolveRuntimeSourceConfig(fallback) {
     try {
-        const runtimeConfig = await import("openclaw/plugin-sdk/config-runtime");
+        const runtimeConfig = await import("openclaw/plugin-sdk/runtime-config-snapshot");
         const getSourceSnapshot = runtimeConfig.getRuntimeConfigSourceSnapshot;
         if (typeof getSourceSnapshot === "function") {
             return getSourceSnapshot() ?? fallback;
@@ -105,7 +102,7 @@ async function resolveRuntimeSourceConfig(fallback) {
     return fallback;
 }
 async function resolveSecretRefValue(params) {
-    const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/config-runtime");
+    const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/secret-input-runtime");
     const resolved = await resolveConfiguredSecretInputString({
         config: params.config,
         env: process.env,

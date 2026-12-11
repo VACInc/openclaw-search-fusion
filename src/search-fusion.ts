@@ -1,4 +1,5 @@
 import { getRuntimeConfigSnapshot } from "openclaw/plugin-sdk/runtime-config-snapshot";
+import { coerceSecretRef } from "openclaw/plugin-sdk/secret-input";
 import type {
   FusionEvidenceRow,
   FusionEvidenceTable,
@@ -63,15 +64,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+// OpenClaw's own SecretRef parser, so every source the host supports is recognised.
 function isSecretRefLike(value: unknown): boolean {
-  if (!isRecord(value)) {
-    return false;
-  }
-  return (
-    (value.source === "env" || value.source === "file" || value.source === "exec") &&
-    typeof value.id === "string" &&
-    value.id.trim().length > 0
-  );
+  return coerceSecretRef(value) !== null;
 }
 
 function cloneConfigForCredentialInjection(config: unknown): unknown {
@@ -135,7 +130,7 @@ function applySearchConfigContext(
 
 async function resolveRuntimeSourceConfig(fallback: unknown): Promise<unknown> {
   try {
-    const runtimeConfig = await import("openclaw/plugin-sdk/config-runtime");
+    const runtimeConfig = await import("openclaw/plugin-sdk/runtime-config-snapshot");
     const getSourceSnapshot = (runtimeConfig as {
       getRuntimeConfigSourceSnapshot?: () => unknown;
     }).getRuntimeConfigSourceSnapshot;
@@ -153,7 +148,7 @@ async function resolveSecretRefValue(params: {
   value: unknown;
   path: string;
 }): Promise<string> {
-  const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/config-runtime");
+  const { resolveConfiguredSecretInputString } = await import("openclaw/plugin-sdk/secret-input-runtime");
   const resolved = await resolveConfiguredSecretInputString({
     config: params.config as never,
     env: process.env,

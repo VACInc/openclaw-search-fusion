@@ -2,7 +2,6 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import {
   clearRuntimeConfigSnapshot,
-  getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "openclaw/plugin-sdk/runtime-config-snapshot";
 
@@ -33,10 +32,9 @@ const resolveConfiguredSecretInputString = mock.fn(async (params: SecretResolver
   return { unresolvedRefReason: `${params.path} mocked SecretRef resolution failed.` };
 });
 
-mock.module("openclaw/plugin-sdk/config-runtime", {
+mock.module("openclaw/plugin-sdk/secret-input-runtime", {
   cache: true,
   namedExports: {
-    getRuntimeConfigSourceSnapshot,
     resolveConfiguredSecretInputString,
   },
 });
@@ -227,14 +225,16 @@ test("runSearchFusion passes catalog-stub plain-string credentials through uncha
   }
 });
 
-test("runSearchFusion resolves catalog-stub plugin credential SecretRefs before delegation", async () => {
+// Every SecretRef source OpenClaw supports, including its built-in key store.
+for (const source of ["exec", "store"] as const) {
+test(`runSearchFusion resolves catalog-stub plugin credential ${source} SecretRefs before delegation`, async () => {
   clearRuntimeConfigSnapshot();
-  const refKey = "exec:catalog_exec:value";
-  const secretRef = { source: "exec", provider: "catalog_exec", id: "value" };
+  const refKey = `${source}:catalog_${source}:value`;
+  const secretRef = { source, provider: `catalog_${source}`, id: "value" };
   const sourceConfig = {
     secrets: {
       providers: {
-        catalog_exec: { source: "exec", command: "/mock/catalog-secret" },
+        [`catalog_${source}`]: { source, command: "/mock/catalog-secret" },
       },
     },
     plugins: {
@@ -308,6 +308,7 @@ test("runSearchFusion resolves catalog-stub plugin credential SecretRefs before 
     clearRuntimeConfigSnapshot();
   }
 });
+}
 
 test("runSearchFusion resolves catalog-stub scoped credential SecretRefs when plugin credentials are absent", async () => {
   clearRuntimeConfigSnapshot();
