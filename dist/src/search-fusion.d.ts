@@ -1,4 +1,6 @@
-import type { FusionSearchPayload, ProviderSelectionRequest, SearchRuntime } from "./types.js";
+import type { FusionSearchPayload, ProviderSelectionRequest, RuntimeWebSearchProvider, SearchRuntime } from "./types.js";
+/** Prefer the async listing (OpenClaw 2026.10+); the sync one is removed in January 2027. */
+export declare function listRuntimeWebSearchProviders(runtime: SearchRuntime, config: unknown): Promise<RuntimeWebSearchProvider[]>;
 export declare function runSearchFusion(params: {
     runtime: SearchRuntime;
     config: unknown;

@@ -91,6 +91,13 @@ function applySearchConfigContext(config, searchConfig) {
         },
     };
 }
+/** Prefer the async listing (OpenClaw 2026.10+); the sync one is removed in January 2027. */
+export async function listRuntimeWebSearchProviders(runtime, config) {
+    const { webSearch } = runtime;
+    return webSearch.listProvidersAsync
+        ? await webSearch.listProvidersAsync({ config })
+        : webSearch.listProviders({ config });
+}
 async function resolveRuntimeSourceConfig(fallback) {
     try {
         const runtimeConfig = await import("openclaw/plugin-sdk/config-runtime");
@@ -984,7 +991,7 @@ export async function runSearchFusion(params) {
     const runtimeConfigSnapshot = getRuntimeConfigSnapshot();
     const runtimeConfig = applySearchConfigContext(runtimeConfigSnapshot ?? params.contextConfig ?? params.config, params.searchConfig);
     const sourceConfig = await resolveRuntimeSourceConfig(params.config);
-    const runtimeProviders = params.runtime.webSearch.listProviders({ config: runtimeConfig });
+    const runtimeProviders = await listRuntimeWebSearchProviders(params.runtime, runtimeConfig);
     const availableProviders = discoverProviders({
         providers: runtimeProviders,
         config: sourceConfig,

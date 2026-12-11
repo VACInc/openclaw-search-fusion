@@ -355,6 +355,7 @@ export type FusionEvidenceTable = {
 export type SearchRuntime = {
   webSearch: {
     listProviders: (params?: { config?: unknown }) => RuntimeWebSearchProvider[];
+    listProvidersAsync?: (params?: { config?: unknown }) => Promise<RuntimeWebSearchProvider[]>;
     search: (params: {
       config?: unknown;
       providerId?: string;
