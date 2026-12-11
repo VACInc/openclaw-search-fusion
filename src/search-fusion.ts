@@ -1469,6 +1469,32 @@ export async function runSearchFusion(params: {
   };
 }
 
+/**
+ * Model-visible subset of a fusion payload: what an agent reads to answer.
+ * Ranking internals, per-provider runs and the evidence table stay in tool details.
+ */
+export function compactSearchPayload(payload: FusionSearchPayload) {
+  return {
+    query: payload.query,
+    providersSucceeded: payload.providersSucceeded,
+    providersFailed: payload.providersFailed,
+    answers: payload.answers.map((answer) => ({
+      provider: answer.providerId,
+      answer: answer.fullContent,
+      ...(answer.truncated ? { truncated: true } : {}),
+      citations: answer.citations,
+    })),
+    results: payload.results.map((result) => ({
+      title: result.title,
+      url: result.url,
+      ...(result.snippet ? { snippet: result.snippet } : {}),
+      ...(result.truncated ? { truncated: true } : {}),
+      providers: result.providers,
+    })),
+    externalContent: payload.externalContent,
+  };
+}
+
 export function renderFusionSummary(payload: FusionSearchPayload, includeFailures = false): string {
   const lines: string[] = [];
   lines.push(

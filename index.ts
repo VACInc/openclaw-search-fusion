@@ -11,7 +11,12 @@ import {
   resolveProviderCapabilities,
   type ProviderCapability,
 } from "./src/provider-capabilities.js";
-import { listRuntimeWebSearchProviders, renderFusionSummary, runSearchFusion } from "./src/search-fusion.js";
+import {
+  compactSearchPayload,
+  listRuntimeWebSearchProviders,
+  renderFusionSummary,
+  runSearchFusion,
+} from "./src/search-fusion.js";
 import { wrapModelVisibleSearchPayload } from "./src/external-content.js";
 import type { ProviderSelectionRequest, SearchRuntime } from "./src/types.js";
 
@@ -142,11 +147,15 @@ function asJsonResult(payload: unknown): AgentToolJsonResult {
   };
 }
 
-async function asWrappedJsonResult(payload: unknown): Promise<AgentToolJsonResult> {
+async function asWrappedJsonResult(visible: unknown, details: unknown = visible): Promise<AgentToolJsonResult> {
   return {
-    content: [{ type: "text", text: await wrapModelVisibleSearchPayload(payload) }],
-    details: payload,
+    content: [{ type: "text", text: await wrapModelVisibleSearchPayload(visible) }],
+    details,
   };
+}
+
+function wantsCompactOutput(pluginConfig?: Record<string, unknown>): boolean {
+  return pluginConfig?.compactOutput === true;
 }
 
 function throwIfSignalAborted(signal?: AbortSignal): void {
@@ -202,7 +211,9 @@ function createSearchFusionProvider(api: SearchFusionPluginApi): SearchFusionWeb
           agentDir: ctx.agentDir,
         });
         return {
-          content: await wrapModelVisibleSearchPayload(payload),
+          content: await wrapModelVisibleSearchPayload(
+            wantsCompactOutput(api.pluginConfig) ? compactSearchPayload(payload) : payload,
+          ),
           externalContent: payload.externalContent,
         };
       },
@@ -233,10 +244,14 @@ const plugin = {
           signal,
         });
 
-        return await asWrappedJsonResult({
+        const full = {
           summary: renderFusionSummary(payload, Boolean((params as { includeFailures?: boolean }).includeFailures)),
           payload,
-        });
+        };
+        // Compact: the summary would repeat every snippet, so the model gets the slim payload alone.
+        return wantsCompactOutput(searchApi.pluginConfig)
+          ? await asWrappedJsonResult(compactSearchPayload(payload), full)
+          : await asWrappedJsonResult(full);
       },
     });
 
