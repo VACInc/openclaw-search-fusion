@@ -53,7 +53,7 @@
   },
   "devDependencies": {
     "@openclaw/plugin-inspector": "0.4.6",
-    "@types/node": "^22.15.30",
+    "@types/node": "^22.20.7",
     "openclaw": "2026.12.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
