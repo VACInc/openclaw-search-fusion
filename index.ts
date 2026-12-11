@@ -11,9 +11,9 @@ import {
   resolveProviderCapabilities,
   type ProviderCapability,
 } from "./src/provider-capabilities.js";
-import { renderFusionSummary, runSearchFusion } from "./src/search-fusion.js";
+import { listRuntimeWebSearchProviders, renderFusionSummary, runSearchFusion } from "./src/search-fusion.js";
 import { wrapModelVisibleSearchPayload } from "./src/external-content.js";
-import type { ProviderSelectionRequest, RuntimeWebSearchProvider, SearchRuntime } from "./src/types.js";
+import type { ProviderSelectionRequest, SearchRuntime } from "./src/types.js";
 
 // Re-export the capability taxonomy so consumers can import directly from the
 // plugin entry point without knowing internal file structure.
@@ -249,9 +249,7 @@ const plugin = {
       async execute(_id: string, params: ProviderListRequest, signal?: AbortSignal) {
         throwIfSignalAborted(signal);
         const runtimeConfig = resolveRuntimeConfigSnapshot(searchApi.config);
-        const runtimeProviders = searchApi.runtime.webSearch.listProviders({
-          config: runtimeConfig,
-        }) as RuntimeWebSearchProvider[];
+        const runtimeProviders = await listRuntimeWebSearchProviders(searchApi.runtime, runtimeConfig);
         const providers = discoverProviders({
           providers: runtimeProviders,
           config: runtimeConfig,

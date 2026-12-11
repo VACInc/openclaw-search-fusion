@@ -313,6 +313,9 @@ export type SearchRuntime = {
         listProviders: (params?: {
             config?: unknown;
         }) => RuntimeWebSearchProvider[];
+        listProvidersAsync?: (params?: {
+            config?: unknown;
+        }) => Promise<RuntimeWebSearchProvider[]>;
         search: (params: {
             config?: unknown;
             providerId?: string;

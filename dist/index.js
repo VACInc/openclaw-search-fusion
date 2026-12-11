@@ -3,7 +3,7 @@ import { getRuntimeConfigSnapshot } from "openclaw/plugin-sdk/runtime-config-sna
 import { discoverProviders } from "./src/provider-discovery.js";
 import { findMissingProviders, KNOWN_PROVIDERS } from "./src/provider-catalog.js";
 import { ALL_PROVIDER_CAPABILITIES, filterByAnyCapability, filterByCapabilities, hasCapability, resolveProviderCapabilities, } from "./src/provider-capabilities.js";
-import { renderFusionSummary, runSearchFusion } from "./src/search-fusion.js";
+import { listRuntimeWebSearchProviders, renderFusionSummary, runSearchFusion } from "./src/search-fusion.js";
 import { wrapModelVisibleSearchPayload } from "./src/external-content.js";
 // Re-export the capability taxonomy so consumers can import directly from the
 // plugin entry point without knowing internal file structure.
@@ -144,9 +144,7 @@ const plugin = {
             async execute(_id, params, signal) {
                 throwIfSignalAborted(signal);
                 const runtimeConfig = resolveRuntimeConfigSnapshot(searchApi.config);
-                const runtimeProviders = searchApi.runtime.webSearch.listProviders({
-                    config: runtimeConfig,
-                });
+                const runtimeProviders = await listRuntimeWebSearchProviders(searchApi.runtime, runtimeConfig);
                 const providers = discoverProviders({
                     providers: runtimeProviders,
                     config: runtimeConfig,
