@@ -133,6 +133,10 @@
         "type": "boolean",
         "description": "Include items discarded from merging (missing URL, or a URL that is not http(s)). Defaults to false."
       },
+      "compactOutput": {
+        "type": "boolean",
+        "description": "Send the model only each result's title, URL, snippet and providers, plus provider answers. Ranking details, per-provider runs and the evidence table stay in tool details. Defaults to false."
+      },
       "maxSnippetLength": {
         "type": "integer",
         "minimum": 100,

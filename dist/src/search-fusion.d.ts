@@ -12,4 +12,35 @@ export declare function runSearchFusion(params: {
     runtimeMetadata?: unknown;
     searchConfig?: Record<string, unknown>;
 }): Promise<FusionSearchPayload>;
+/**
+ * Model-visible subset of a fusion payload: what an agent reads to answer.
+ * Ranking internals, per-provider runs and the evidence table stay in tool details.
+ */
+export declare function compactSearchPayload(payload: FusionSearchPayload): {
+    query: string;
+    providersSucceeded: string[];
+    providersFailed: {
+        provider: string;
+        error: string;
+    }[];
+    answers: {
+        citations: string[];
+        truncated?: boolean | undefined;
+        provider: string;
+        answer: string;
+    }[];
+    results: {
+        providers: string[];
+        truncated?: boolean | undefined;
+        snippet?: string | undefined;
+        title: string;
+        url: string;
+    }[];
+    externalContent: {
+        untrusted: true;
+        source: "web_search";
+        provider: "search-fusion";
+        aggregated: true;
+    };
+};
 export declare function renderFusionSummary(payload: FusionSearchPayload, includeFailures?: boolean): string;
