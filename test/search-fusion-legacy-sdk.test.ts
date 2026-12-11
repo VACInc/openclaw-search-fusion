@@ -1,9 +1,15 @@
 import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 
-// Older OpenClaw SDKs expose config-runtime without source snapshots. Search
-// Fusion must then treat the plugin's own config as the source config.
-mock.module("openclaw/plugin-sdk/config-runtime", {
+// Older OpenClaw SDKs expose runtime-config-snapshot without source snapshots.
+// Search Fusion must then treat the plugin's own config as the source config.
+mock.module("openclaw/plugin-sdk/runtime-config-snapshot", {
+  cache: true,
+  namedExports: {
+    getRuntimeConfigSnapshot: () => undefined,
+  },
+});
+mock.module("openclaw/plugin-sdk/secret-input-runtime", {
   cache: true,
   namedExports: {
     resolveConfiguredSecretInputString: async () => ({ unresolvedRefReason: "unused" }),

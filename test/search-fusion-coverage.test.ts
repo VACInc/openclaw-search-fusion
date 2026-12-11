@@ -2,7 +2,6 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import {
   clearRuntimeConfigSnapshot,
-  getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "openclaw/plugin-sdk/runtime-config-snapshot";
 import type { FusionSearchPayload, RuntimeWebSearchProvider } from "../src/types.js";
@@ -27,10 +26,9 @@ const resolveConfiguredSecretInputString = mock.fn(async (params: SecretResolver
   return { unresolvedRefReason: `${params.path} could not be resolved (test).` };
 });
 
-mock.module("openclaw/plugin-sdk/config-runtime", {
+mock.module("openclaw/plugin-sdk/secret-input-runtime", {
   cache: true,
   namedExports: {
-    getRuntimeConfigSourceSnapshot,
     resolveConfiguredSecretInputString,
   },
 });

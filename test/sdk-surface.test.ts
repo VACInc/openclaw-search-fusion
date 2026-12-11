@@ -30,16 +30,18 @@ function importedSdkSubpaths(): string[] {
 
 const requiredRuntimeExports: Record<string, string[]> = {
   "openclaw/plugin-sdk/runtime-config-snapshot": ["getRuntimeConfigSnapshot"],
-  "openclaw/plugin-sdk/config-runtime": ["resolveConfiguredSecretInputString"],
+  "openclaw/plugin-sdk/secret-input": ["coerceSecretRef"],
+  "openclaw/plugin-sdk/secret-input-runtime": ["resolveConfiguredSecretInputString"],
   "openclaw/plugin-sdk/provider-web-search": ["wrapWebContent"],
 };
 
 test("plugin source imports a known set of openclaw SDK subpaths", () => {
   assert.deepEqual(importedSdkSubpaths(), [
-    "openclaw/plugin-sdk/config-runtime",
     "openclaw/plugin-sdk/plugin-entry",
     "openclaw/plugin-sdk/provider-web-search",
     "openclaw/plugin-sdk/runtime-config-snapshot",
+    "openclaw/plugin-sdk/secret-input",
+    "openclaw/plugin-sdk/secret-input-runtime",
   ]);
 });
 

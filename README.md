@@ -6,11 +6,11 @@ This plugin reuses the web search providers you already have configured, fans th
 
 ## Requirements
 
-- OpenClaw `2026.4.9` or newer
+- OpenClaw `2026.4.26` or newer
 
 The broker relies on the newer plugin runtime web-search helpers. Older OpenClaw builds may install the package but will not provide the runtime surface this plugin expects.
 
-`wrapWebContent` first shipped from `openclaw/plugin-sdk/provider-web-search` in OpenClaw `2026.3.22`. Search Fusion keeps the higher `2026.4.9` minimum required by its runtime provider-discovery surface and feature-detects the wrapper for compatible SDK variants.
+`wrapWebContent` first shipped from `openclaw/plugin-sdk/provider-web-search` in OpenClaw `2026.3.22`. Search Fusion keeps the higher `2026.4.26` minimum, the first release that exports provider-key resolution from `openclaw/plugin-sdk/secret-input-runtime` (the older `config-runtime` subpath is gone in current OpenClaw), and feature-detects the wrapper for compatible SDK variants.
 
 The built-in provider catalog and enablement hints track the native OpenClaw `2026.7.2` web-search provider contracts.
 
