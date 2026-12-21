@@ -61,6 +61,6 @@
   },
   "packageManager": "pnpm@10.32.1",
   "dependencies": {
-    "typebox": "1.4.5"
+    "typebox": "1.4.9"
   }
 }

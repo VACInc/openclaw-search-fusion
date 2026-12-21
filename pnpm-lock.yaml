@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       typebox:
-        specifier: 1.4.5
-        version: 1.4.5
+        specifier: 1.4.9
+        version: 1.4.9
     devDependencies:
       '@openclaw/plugin-inspector':
         specifier: 0.5.0
@@ -1998,6 +1998,9 @@ packages:
   typebox@1.4.5:
     resolution: {integrity: sha512-cRcb2hVtmv4XEQlXpKsEHYAjCHMKrhl1DFnCR50JiqUsd54OGkipWGgeedUVbAzBlbIFnQN9AULbcIe2mRuVnA==}
 
+  typebox@1.4.9:
+    resolution: {integrity: sha512-ZGAzjd4RT7qn4w1XmZ/J9tp8xM3rhBUcdJICsFcDhuGIaptSNJ8wbkvWDmi/1Q5Tt7ci41J2Zo4TWibq5F+tsw==}
+
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
@@ -3956,6 +3959,8 @@ snapshots:
       mime-types: 3.0.2
 
   typebox@1.4.5: {}
+
+  typebox@1.4.9: {}
 
   typescript@6.0.3: {}
 
