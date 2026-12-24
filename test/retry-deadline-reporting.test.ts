@@ -44,18 +44,12 @@ test("attempts cut off by the deadline still report deadline exceeded", async ()
 });
 
 test("an attempt the deadline shortened reports the deadline even when its own timer fires first", async (t) => {
+  // Every look at the clock is 100 ms later, so the attempt gets a shorter timer than the deadline.
   const start = Date.now();
-  let elapsed = 0;
-  t.mock.method(Date, "now", () => start + elapsed);
-  const host = runtime(() => new Promise(() => {})) as { webSearch: { listProviders: () => unknown } };
-  const list = host.webSearch.listProviders;
-  // 200 ms pass before the attempt, so its timer beats the deadline timer.
-  host.webSearch.listProviders = () => {
-    elapsed = 200;
-    return list();
-  };
+  let looks = 0;
+  t.mock.method(Date, "now", () => start + 100 * looks++);
   const payload = await runSearchFusion({
-    runtime: host as never,
+    runtime: runtime(() => new Promise(() => {})),
     config: {},
     pluginConfig: { totalTimeoutMs: 5000, providerTimeoutMs: 120000 },
     request: { query: "hangs", providers: ["brave"] },
