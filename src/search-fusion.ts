@@ -2075,9 +2075,9 @@ async function runProvider(params: {
 
     attempts += 1;
     const attempt = attempts;
+    const remainingMs = Math.max(1, params.deadlineAt - Date.now());
+    const attemptTimeoutMs = Math.min(providerConfig.timeoutMs, remainingMs);
     try {
-      const remainingMs = Math.max(1, params.deadlineAt - Date.now());
-      const attemptTimeoutMs = Math.min(providerConfig.timeoutMs, remainingMs);
       const response: { provider: string; result: Record<string, unknown> } =
         await runProviderAttempt({
           providerId: params.provider.id,
@@ -2149,6 +2149,8 @@ async function runProvider(params: {
       const deadlineExceeded =
         error instanceof DeadlineExceededError ||
         params.signal.reason instanceof DeadlineExceededError ||
+        // The deadline shortened this attempt, and its timer can fire a moment early.
+        (error instanceof ProviderTimeoutError && attemptTimeoutMs < providerConfig.timeoutMs) ||
         Date.now() >= params.deadlineAt;
       lastError = deadlineExceeded ? "deadline exceeded" : asErrorMessage(error);
       if (lastError === 'web_search provider "search-fusion" is selected, but its plugin is disabled or not loaded.') {

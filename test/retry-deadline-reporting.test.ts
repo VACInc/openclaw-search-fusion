@@ -42,3 +42,23 @@ test("attempts cut off by the deadline still report deadline exceeded", async ()
   });
   assert.deepEqual(payload.providersFailed, [{ provider: "brave", error: "deadline exceeded" }]);
 });
+
+test("an attempt the deadline shortened reports the deadline even when its own timer fires first", async (t) => {
+  const start = Date.now();
+  let elapsed = 0;
+  t.mock.method(Date, "now", () => start + elapsed);
+  const host = runtime(() => new Promise(() => {})) as { webSearch: { listProviders: () => unknown } };
+  const list = host.webSearch.listProviders;
+  // 200 ms pass before the attempt, so its timer beats the deadline timer.
+  host.webSearch.listProviders = () => {
+    elapsed = 200;
+    return list();
+  };
+  const payload = await runSearchFusion({
+    runtime: host as never,
+    config: {},
+    pluginConfig: { totalTimeoutMs: 5000, providerTimeoutMs: 120000 },
+    request: { query: "hangs", providers: ["brave"] },
+  });
+  assert.deepEqual(payload.providersFailed, [{ provider: "brave", error: "deadline exceeded" }]);
+});
