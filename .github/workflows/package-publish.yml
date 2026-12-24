@@ -67,5 +67,28 @@ jobs:
     uses: openclaw/clawhub/.github/workflows/package-publish.yml@833bc0d9e57dbde6d176a307f9048161b622c75d # v0.28.3
     with:
       dry_run: false
+      # Waiting here asks for a second token, which ClawHub 0.28.3 refuses; confirm waits instead.
+      wait_for_publication: false
       source: VACInc/openclaw-search-fusion
       ref: ${{ github.ref_name }}
+
+  confirm:
+    needs: publish
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: {}
+    steps:
+      - name: Wait for ClawHub's checks to make the release public
+        run: |
+          # Signed out, a pending release looks the same as a refused one, so just wait for it.
+          for _ in $(seq 100); do
+            status="$(npx -y clawhub@0.28.3 package publication "$PACKAGE" --version "${GITHUB_REF_NAME#v}" 2>&1)" || true
+            if grep -q '^Published' <<<"$status"; then echo "$status"; exit 0; fi
+            sleep 30
+          done
+          echo "$status"
+          echo "::error::$PACKAGE $GITHUB_REF_NAME is not public on ClawHub"
+          exit 1
+        env:
+          PACKAGE: "@vacinc/search-fusion"
