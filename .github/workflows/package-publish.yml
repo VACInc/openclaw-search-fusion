@@ -1,8 +1,9 @@
 name: Package Publish
 
-# Releases are cut from version tags only. workflow_dispatch is kept for
-# re-running a release, but both jobs refuse to run unless the selected ref
-# is a v* tag, so a branch can never be published.
+# Push a v* tag and it publishes itself. ClawHub accepts GitHub's own identity
+# (trusted publishing, no stored token) only from workflow_dispatch runs, so the
+# tag push starts a second run of this workflow on the same tag, and that run
+# tests and publishes. Every job refuses a ref that is not a v* tag.
 on:
   workflow_dispatch:
   push:
@@ -16,8 +17,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  start:
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the publishing run for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run package-publish.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"
+
   verify:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -46,7 +58,7 @@ jobs:
 
   publish:
     needs: verify
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'workflow_dispatch'
     # The reusable publisher reads workflow metadata and source, then mints OIDC.
     permissions:
       actions: read
@@ -57,5 +69,3 @@ jobs:
       dry_run: false
       source: VACInc/openclaw-search-fusion
       ref: ${{ github.ref_name }}
-    secrets:
-      clawhub_token: ${{ secrets.CLAWHUB_TOKEN || secrets.OPENCLAW_CLAWHUB_TOKEN }}

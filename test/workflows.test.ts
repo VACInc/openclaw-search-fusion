@@ -38,7 +38,7 @@ function usesRefs(workflow: Workflow): string[] {
 
 // Only these jobs may hold write scopes, and only the scopes listed.
 const allowedWriteScopes: Record<string, Record<string, string[]>> = {
-  "package-publish.yml": { publish: ["id-token"] },
+  "package-publish.yml": { start: ["actions"], publish: ["id-token"] },
 };
 
 test("repo has workflows to check", () => {
@@ -115,9 +115,11 @@ test("package-publish.yml: releases trigger on version tags only", () => {
 
 test("package-publish.yml: every job is gated to refs/tags/v* (covers workflow_dispatch from a branch)", () => {
   for (const [jobId, job] of jobsOf(readWorkflow("package-publish.yml"))) {
+    // The tag push only starts a dispatch run; ClawHub trusts GitHub's identity from those alone.
+    const event = jobId === "start" ? "push" : "workflow_dispatch";
     assert.equal(
       (job as Job & { if?: string }).if,
-      "startsWith(github.ref, 'refs/tags/v')",
+      `startsWith(github.ref, 'refs/tags/v') && github.event_name == '${event}'`,
       `package-publish.yml#${jobId} must be gated to tag refs`,
     );
   }

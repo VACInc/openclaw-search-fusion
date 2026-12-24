@@ -455,7 +455,7 @@ ClawHub publishes of `@vacinc/search-fusion` run from `.github/workflows/package
 1. Bump `version` in both `package.json` and `openclaw.plugin.json`, confirm the build SDK metadata, and merge it to `main`.
 2. Push a matching tag: `git tag v<version> && git push origin v<version>`.
 
-The workflow refuses any ref that is not a `v*` tag (including manual `workflow_dispatch` runs from a branch), fails if the tag does not equal `v` + the `package.json` version, and runs `pnpm test`, `pnpm check`, and `pnpm run plugin:ci` before publishing.
+The tag starts the workflow, which starts a second run of itself on that tag; the second run publishes through ClawHub trusted publishing, so no token is stored. The workflow refuses any ref that is not a `v*` tag (including manual `workflow_dispatch` runs from a branch), fails if the tag does not equal `v` + the `package.json` version, and runs `pnpm test`, `pnpm check`, and `pnpm run plugin:ci` before publishing.
 
 ## Current behavior
 
